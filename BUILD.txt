@@ -1,0 +1,4 @@
+javac -d out $(find src stubs test -name "*.java")
+java -cp out ev.test.BillingPersistenceTests
+
+stubs/ = test-only stand-ins for your teammates' ElectricVehicle classes; delete them when you add the real ones.
