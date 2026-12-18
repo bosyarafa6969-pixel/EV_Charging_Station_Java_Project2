@@ -1,6 +1,6 @@
 package ev.persistence;
 
-import ElectricalVechical.ElectricVehicle;
+import ev.vehicle.ElectricVehicle;
 import ev.billing.BillingAndTariffEngine;
 import ev.billing.Invoice;
 
@@ -32,7 +32,7 @@ public final class ChargingSessionRecorder {
      */
     public Invoice recordSession(ElectricVehicle ev, String bayId, BigDecimal kwh) throws IOException {
         Invoice invoice = engine.calculateInvoice(kwh);
-        log.append(TransactionRecord.from(invoice, ev.getPlate(),
+        log.append(TransactionRecord.from(invoice, ev.getPlateNumber(),
                 BillingAndTariffEngine.vehicleClassOf(ev), bayId));
         return invoice;
     }

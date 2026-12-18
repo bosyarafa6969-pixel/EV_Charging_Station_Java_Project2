@@ -2,7 +2,7 @@ package ev.persistence;
 
 
 
-import ElectricalVechical.ElectricVehicle;
+import ev.vehicle.ElectricVehicle;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;

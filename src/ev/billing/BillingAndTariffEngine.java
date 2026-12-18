@@ -1,5 +1,5 @@
 package ev.billing;
-import ElectricalVechical.ElectricVehicle;
+import ev.vehicle.ElectricVehicle;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -139,16 +139,32 @@ public class BillingAndTariffEngine {
         return footer(sb);
     }
 
+    /** Itemized receipt for a finished session: invoice breakdown plus bay, duration and SoC range. */
+    public String generateReceipt(ElectricVehicle ev, Invoice invoice, int bayId, int durationMinutes,
+                                  double startSocPercent, double endSocPercent) {
+        Objects.requireNonNull(ev, "ev");
+        Objects.requireNonNull(invoice, "invoice");
+        StringBuilder sb = header(invoice.issuedAt(), ev, invoice.kwh(), invoice.mode());
+        sb.append(String.format(Locale.ROOT, "Bay          : %d%n", bayId));
+        sb.append(String.format(Locale.ROOT, "Duration     : %d min%n", durationMinutes));
+        sb.append(String.format(Locale.ROOT, "SoC          : %.1f%% -> %.1f%%%n", startSocPercent, endSocPercent));
+        sb.append(String.format(Locale.ROOT, "Energy charge: $%s%n", invoice.energyCharge().toPlainString()));
+        sb.append(String.format(Locale.ROOT, "Discount     : -$%s%n", invoice.discount().toPlainString()));
+        sb.append(String.format(Locale.ROOT, "Tax          : $%s%n", invoice.tax().toPlainString()));
+        sb.append(String.format(Locale.ROOT, "TOTAL        : $%s%n", invoice.total().toPlainString()));
+        return footer(sb);
+    }
+
     /** ADDITION: vehicle class label for receipts/logs (UML only has getVehicleClass() on the subclasses). */
     public static String vehicleClassOf(ElectricVehicle ev) {
-        return ev.getClass().getSimpleName();
+        return ev.getVehicleClass();
     }
 
     private static StringBuilder header(LocalDateTime when, ElectricVehicle ev, BigDecimal kwh, TariffMode mode) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format(Locale.ROOT, "========== EV CHARGING RECEIPT ==========%n"));
         sb.append(String.format(Locale.ROOT, "Date         : %s%n", STAMP.format(when)));
-        sb.append(String.format(Locale.ROOT, "Vehicle      : %s (%s)%n", ev.getPlate(), vehicleClassOf(ev)));
+        sb.append(String.format(Locale.ROOT, "Vehicle      : %s (%s)%n", ev.getPlateNumber(), vehicleClassOf(ev)));
         sb.append(String.format(Locale.ROOT, "Tariff mode  : %s%n", mode));
         sb.append(String.format(Locale.ROOT, "Energy       : %s kWh%n", kwh.toPlainString()));
         return sb;
